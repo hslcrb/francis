@@ -8,12 +8,13 @@
     "build:extension": "node scripts/build-extension.mjs",
     "test": "npm run build:extension && node --test tests/*.test.mjs",
     "build:site": "npm --prefix site run build",
-    "build:production": "npm test && npm --prefix site install --no-audit --no-fund && npm run build:site"
+    "package:extension": "node scripts/package-extension.mjs",
+    "build:production": "npm test && npm run package:extension && npm --prefix site install --no-audit --no-fund && npm run build:site"
   },
   "devDependencies": {
     "typescript": "5.8.3"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.2.0"
   }
 }
