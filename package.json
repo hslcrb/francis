@@ -1,1 +1,20 @@
-{"name":"francis","private":true,"version":"0.1.0","license":"Apache-2.0","type":"module","scripts":{"build:extension":"node scripts/build-extension.mjs","test":"npm run build:extension && node --test tests/*.test.mjs","build:site":"npm --prefix site run build"},"devDependencies":{"typescript":"5.8.3"},"engines":{"node":">=22"}}
+{
+  "name": "francis",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build:extension": "node scripts/build-extension.mjs",
+    "test": "npm run build:extension && node --test tests/*.test.mjs",
+    "build:site": "npm --prefix site run build",
+    "package:extension": "node scripts/package-extension.mjs",
+    "build:production": "npm test && npm run package:extension && npm --prefix site install --no-audit --no-fund && npm run build:site"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=22.2.0"
+  }
+}

@@ -35,3 +35,11 @@ Next.js 정적 export, Tailwind, GSAP 스크롤 등장 모션, 인터랙티브 �
 - 248bdea: 확장 빌드 산출물에 Apache-2.0 LICENSE 포함. 원본과 바이트 단위 비교 성공.
 - 로컬 npm test 재실행 결과 52/52 통과, 실패 0. 실제 브라우저 E2E 테스트가 아닌 TypeScript 빌드·단위·모의 API 검증임.
 - dist/extension을 ZIP으로 압축하여 14개 파일, 19,113바이트 확인. ZIP CRC, manifest 이름, 서비스워커·팝업·설정 페이지·아이콘 경로, LICENSE 존재 검증 성공. 실제 Chrome 설치 동작 및 스토어 제출은 미완료. 생성한 ZIP은 이번 대화의 다운로드용 산출물이며 저장소 릴리스에 게시하지 않았다.
+
+### 08 · main 통합 및 Cloudflare Pages 자동 배포
+- PR #1을 merge commit으로 병합하여 기존 작업 이력을 보존했다.
+- Workers Builds API 토큰 발급 권한 제한으로 동일 목적을 지원하는 Git 연동 Cloudflare Pages 프로젝트 francis를 생성했다. main 커밋 자동 배포 활성화, preview 자동 배포 비활성화, Node 22, npm run build:production, site/out, 빌드 캐싱 활성화 설정을 API로 확인했다.
+- 연결 계정의 활성 rhee.life zone에 dev.francis.rhee.life를 커스텀 도메인으로 추가했다. 인증서 및 DNS 검증 완료 여부는 아직 미확인이다.
+- scripts/package-extension.mjs: 외부 의존성 없이 ZIP과 SHA-256을 생성하고 Next.js public/downloads에 배치한다. 기존 설치 패키지를 압축 해제한 디렉터리에서 실행하여 14개 파일, CRC 및 sha256sum 검사를 통과했다. 생성 파일은 Git에서 제외한다. 패키징 테스트와 최신 소스 전체 빌드 검증은 구분한다.
+- package.json의 build:production은 확장 빌드·테스트 → ZIP·체크섬 생성 → 사이트 의존성 설치 → Next.js 정적 export를 수행한다. 하나라도 실패하면 배포가 진행되지 않는다. 쇼케이스 설치 영역에 ZIP·체크섬 링크를 추가했다.
+- 공식 GitHub Release 및 asset 게시 API는 현재 연결에서 제공되지 않는다. GitHub Release 등록은 미완료이며 Pages 다운로드와 구분한다. 실제 최초 배포 상태는 병합 후 확인한다. Chromium 스모크 검증은 미완료.
