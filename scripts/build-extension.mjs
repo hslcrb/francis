@@ -6,4 +6,5 @@ const root=fileURLToPath(new URL('../',import.meta.url));const dist=join(root,'d
 rmSync(dist,{recursive:true,force:true});mkdirSync(dist,{recursive:true});
 execFileSync(process.platform==='win32'?'tsc.cmd':'tsc',['-p','extension/tsconfig.json'],{cwd:root,stdio:'inherit',shell:process.platform==='win32'});
 cpSync(join(root,'extension/static'),dist,{recursive:true});
-console.log('Built dist/extension');
+cpSync(join(root,'LICENSE'),join(dist,'LICENSE'));
+console.log('Built dist/extension (Apache-2.0 license included)');
