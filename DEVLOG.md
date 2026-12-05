@@ -43,3 +43,11 @@ Next.js 정적 export, Tailwind, GSAP 스크롤 등장 모션, 인터랙티브 �
 - scripts/package-extension.mjs: 외부 의존성 없이 ZIP과 SHA-256을 생성하고 Next.js public/downloads에 배치한다. 기존 설치 패키지를 압축 해제한 디렉터리에서 실행하여 14개 파일, CRC 및 sha256sum 검사를 통과했다. 생성 파일은 Git에서 제외한다. 패키징 테스트와 최신 소스 전체 빌드 검증은 구분한다.
 - package.json의 build:production은 확장 빌드·테스트 → ZIP·체크섬 생성 → 사이트 의존성 설치 → Next.js 정적 export를 수행한다. 하나라도 실패하면 배포가 진행되지 않는다. 쇼케이스 설치 영역에 ZIP·체크섬 링크를 추가했다.
 - 공식 GitHub Release 및 asset 게시 API는 현재 연결에서 제공되지 않는다. GitHub Release 등록은 미완료이며 Pages 다운로드와 구분한다. 실제 최초 배포 상태는 병합 후 확인한다. Chromium 스모크 검증은 미완료.
+
+### 09 · 최초 main 자동 배포 검증
+- PR #2를 merge commit `776bda31649a33fbdf3c1e749a7b20643884341b`로 병합. Cloudflare가 해당 main 커밋을 자동 감지했다.
+- Pages 배포 `43b950ae-f94a-4543-b0af-30d625adbc71`: 2026-12-05 20:19:21 KST 성공. clone/build/deploy 전체 단계 success.
+- 실제 Cloudflare 로그: 테스트 52 pass / 0 fail, ZIP 14개 파일 및 19,121바이트 생성, Next.js 16.5.0 정적 페이지 4개 생성, 정적 자산 32개 업로드 성공. workspace root 경고는 비차단 상태로 기록한다.
+- 배포 URL: https://43b950ae.francis-b9z.pages.dev ; 프로젝트 URL: https://francis-b9z.pages.dev . 실제 브라우저 스모크 검증은 별개이며 미완료.
+- dev.francis.rhee.life CNAME → francis-b9z.pages.dev (proxied) 등록 및 조회 확인. 커스텀 도메인 검증 상태는 마지막 조회 기준 pending으로, TLS 활성화를 완료로 처리하지 않는다.
+- Pages 다운로드 패키지는 빌드 로그에서 생성 성공. 공식 GitHub Releases 등록 및 ZIP asset 게시 권한/도구는 여전히 미확보. 이전 대화의 ZIP은 별도 다운로드 가능하다. 버전 v0.1.0의 정식 릴리즈로 가장해서 표시하지 않는다.
