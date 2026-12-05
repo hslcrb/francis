@@ -1,14 +1,25 @@
-# Cloudflare 배포 계획
+# Cloudflare 자동 배포
 
-요청 도메인: dev.francis.rhee.lfie. 연결 계정에서 rhee.life는 active, rhee.lfie는 조회되지 않았다. 따라서 목표 후보는 dev.francis.rhee.life로 문서화했다. 다른 도메인을 무단 등록하지 않는다.
+2026-12-05: Workers Builds의 토큰 권한 제한으로 Git 연동 Cloudflare Pages를 채택했다. 기존 Next.js 정적 export를 유지하며 GitHub Actions는 사용하지 않는다.
 
-현재 사이트는 Next.js static export 방식. Node 22 이상, 루트 기준:
-- npm install
-- npm --prefix site install
-- npm test
-- npm run build:site
-- 산출물 site/out 확인
+- 프로젝트: francis
+- GitHub: hslcrb/francis
+- 프로덕션 브랜치: main
+- 프로덕션 커밋 자동 배포: 활성화
+- 미리보기 자동 배포: 비활성화
+- 빌드 루트: 저장소 루트
+- Node.js: 22 (로컬 최소 22.2.0)
+- 빌드 명령: `npm run build:production`
+- 출력: `site/out`
+- 빌드 캐싱: 활성화
+- 커스텀 도메인: dev.francis.rhee.life (원래 요청의 rhee.lfie는 연결 계정에서 확인되지 않아 활성 zone rhee.life 사용)
 
-새 프로젝트의 배포 대상은 Cloudflare Workers Static Assets. Cloudflare 공식 cf CLI를 이용해 site/out 정적 자산을 업로드하고, 정상 빌드 및 HTTP 검증을 거친 뒤 사용자 계정의 활성 zone에 custom domain을 연결한다. 인증 정보는 저장소에 기록하지 않는다. 기존 DNS/Worker와 충돌 시 변경 금지. GitHub Actions는 추가하지 않는다.
+## 빌드 및 배포
 
-로컬 npm 패키지 다운로드 불가 및 브라우저 스모크 시간 초과로 최초 배포는 보류. DNS나 Worker 설정을 변경하지 않았다. npm lockfile 및 빌드 산출물이 없는 상태에서 배포 완료라고 표시하지 않는다.
+`npm install` 후 `npm run build:production`을 실행한다. 확장 프로그램 빌드와 테스트가 성공해야 ZIP 및 SHA-256을 만들고, 사이트 의존성 설치와 Next.js 정적 빌드로 진행한다. 생성 파일은 Git에 커밋하지 않는다. main 병합 시 Pages가 동일 명령으로 자동 빌드한다.
+
+다운로드 경로: `/downloads/francis-0.1.0.zip`, `/downloads/francis-0.1.0.zip.sha256`.
+
+## 검증 및 제한
+
+이전 설치 패키지로 새 패키징 스크립트를 실행하여 ZIP 압축 검사와 SHA-256 검사를 통과했다. 최초 Pages 프로덕션 배포 및 커스텀 도메인 활성화는 별도 확인 대상이다. Chrome 설치 스모크 테스트는 미완료. 현재 GitHub 연결의 Releases 생성 및 바이너리 첨부 기능이 없어 공식 GitHub Release 게시 여부와 Pages 다운로드 제공 여부를 구분한다. 토큰과 기타 인증 정보는 저장소에 기록하지 않는다.
