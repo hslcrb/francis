@@ -5,3 +5,14 @@ test('custom alias overrides built-ins when selected',()=>assert.equal(resolve('
 test('no partial auto redirect',()=>{assert.equal(resolve('유튜브노래').kind,'search');assert.ok(suggestions('유',DEFAULT_ALIASES).length)});
 test('valid aliases / duplicate NFKC / malformed targets',()=>{assert.deepEqual(validateAlias({name:' Blog ',url:'https://example.com'}),{name:'blog',url:'https://example.com/'});assert.throws(()=>validateAliases([{name:'Ａ',url:'https://a.com'},{name:'a',url:'https://b.com'}]));assert.throws(()=>validateAlias({name:'x',url:'javascript:alert(1)'}));assert.throws(()=>validateAliases(null));assert.throws(()=>validateAliases(Array(501).fill({name:'x',url:'https://x.com'})));});
 test('credential and backslash blocking',()=>{assert.equal(safeUrl('https://username:password@example.com'),null);assert.equal(safeUrl('https://a.com\\b'),null);assert.equal(safeUrl('ftp://a.com'),null);});
+const edgeCases = [
+ ['https://youtube,com/watch?v=a,b','corrected','https://youtube.com/watch?v=a,b'],
+ ['http://youtube。com/a','corrected','http://youtube.com/a'],
+ ['example.com/@channel','url','https://example.com/@channel'],
+ ['example.com/?q=a@b','url','https://example.com/?q=a@b'],
+ ['https:example.com','blocked'], ['https:///example.com','blocked'],
+ ['https://@example.com','blocked'], ['\n','blocked'],
+ ['ⓔxample,com','search'], ['foo,unknown','search'],
+];
+for(const [input,kind,url] of edgeCases)test(`edge ${JSON.stringify(input)}`,()=>{const r=resolve(input);assert.equal(r.kind,kind);if(url)assert.equal(r.url,url)});
+test('alias rejects malformed scheme and trailing control',()=>{assert.throws(()=>validateAlias({name:'x',url:'https:example.com'}));assert.throws(()=>validateAlias({name:'x',url:'https://example.com\n'}));});
